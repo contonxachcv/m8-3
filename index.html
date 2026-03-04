@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>8/3 vui ve nha</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: radial-gradient(ellipse at bottom, #0d0d1a 0%, #000000 100%);
+            height: 100vh;
+            width: 100vw;
+            font-family: sans-serif;
+            transition: opacity 1.2s ease-out;
+        }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+       
+
+        @keyframes celestialFall{
+            0%{
+                transform: rotate(-45deg) translate(0, 0);
+                opacity: 1;
+                filter:
+                    drop-shadow(0 0 10px rgba(255,200,100,0.8))
+                    drop-shadow(0 0 20px rgba(255,150,50,0.6))
+                    drop-shadow(0 0 30px rgba(255,100,0,0.4))
+                    blur(0.5px);
+            }
+            50%{
+                opacity: 1;
+                filter:
+                    drop-shadow(0 0 15px rgba(255,200,100,1))
+                    drop-shadow(0 0 25px rgba(255,150,50,0.8))
+                    drop-shadow(0 0 40px rgba(255,100,0,0.6))
+                    blur(1px);
+            }
+            100%{
+                transform: rotate(-45deg) translate(-1200px, 1200px);
+                opacity: 0;
+                filter:
+                    drop-shadow(0 0 5px rgba(255,200,100,0.3))
+                    drop-shadow(0 0 10px rgba(255,150,50,0.2))
+                    blur(2px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="bg"></canvas>
+    <canvas id="text"></canvas>
+
+    <script>
+        
+        const bg = document.getElementById('bg');
+        const bgCtx = bg.getContext('2d');
+        let w = bg.width = window.innerWidth;
+        let h = bg.height = window.innerHeight;
+        const letters = " HAPPY QUỐC TẾ PHỤ NỮ 8/3 ".split("");
+        const fontSize = 16;
+        let columns = Math.floor(w / fontSize);
+        let drops = Array(columns).fill().map(() => Math.random() * h);
+
+        function drawBG() {
+            bgCtx.fillStyle = "rgba(0, 0, 0, 0.1)";
+            bgCtx.fillRect(0, 0, w, h);
+            bgCtx.fillStyle = "#FFCCCC";
+            bgCtx.font = fontSize + "px monospace";
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = letters[Math.floor(Math.random() * letters.length)];
+                bgCtx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > h && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(drawBG, 33);
+
+        
+        const canvas = document.getElementById('text');
+        const ctx = canvas.getContext('2d');
+        canvas.width = w;
+        canvas.height = h;
+
+        const sequence = [
+            { text: "3",      color: "#FFFFFF", delay: 1400 },
+            { text: "2",      color: "#FFFFFF", delay: 1400 },
+            { text: "1",      color: "#FFFFFF", delay: 1400 },
+            { text: "HAPPY",  color: "#FFCCFF", delay: 2200 },
+            { text: "WOMAN'S",color: "#FFCCFF", delay: 2200 },
+            { text: "DAY",    color: "#FFCCFF", delay: 2400 },
+            { text: "CHÚC",   color: "#FFCCFF", delay: 2200 },
+            { text: "EM",     color: "#FFCCFF", delay: 2200 },
+            { text: "MÙNG 8/3", color: "#FFCCFF", delay: 2200 },
+            { text: "VUI",    color: "#FFCCFF", delay: 2200 },
+            { text: "VẺ",  color: "#FFCCFF", delay: 2200 },
+            { text: "YÊU",  color: "#FFCCFF", delay: 2200 },
+            { text: "EM",  color: "#FFCCFF", delay: 2200 }
+        ];
+
+        let particles = [];
+        let currentIndex = 0;
+        let nextSwitchTime = Date.now() + sequence[0].delay;
+        let currentColor = "#FFFFFF";
+
+        function createParticlesFromText(word, color) {
+            const tempCanvas = document.createElement("canvas");
+            const tempCtx = tempCanvas.getContext("2d");
+            tempCanvas.width = w;
+            tempCanvas.height = h;
+
+            tempCtx.clearRect(0, 0, w, h);
+
+            let fontSize;
+            if (["3","2","1"].includes(word)) {
+                fontSize = Math.min(180, w * 0.27);
+            } else {
+                fontSize = Math.min(150, w * 0.28);
+            }
+
+            tempCtx.font = `bold ${fontSize}px sans-serif`;
+            tempCtx.fillStyle = "white";
+            tempCtx.textAlign = "center";
+            tempCtx.textBaseline = "middle";
+            tempCtx.fillText(word, w/2, h/2);
+
+            const data = tempCtx.getImageData(0, 0, w, h).data;
+            const newParticles = [];
+
+            for (let y = 0; y < h; y += 6) {
+                for (let x = 0; x < w; x += 6) {
+                    const i = (y * w + x) * 4;
+                    if (data[i + 3] > 100) {
+                        newParticles.push({
+                            x: Math.random() * w,
+                            y: Math.random() * h,
+                            tx: x + 2,
+                            ty: y + 2,
+                            alpha: 0
+                        });
+                    }
+                }
+            }
+
+            particles = newParticles;
+            currentColor = color;
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, w, h);
+
+            const now = Date.now();
+
+            if (now >= nextSwitchTime && currentIndex < sequence.length) {
+                const item = sequence[currentIndex];
+                createParticlesFromText(item.text, item.color);
+
+                if (currentIndex === sequence.length - 1) {
+                    setTimeout(() => {
+                        document.body.style.opacity = "0";
+                        setTimeout(() => {
+                            window.location.href = "love/heart.html";
+                        }, 1300);
+                    }, 2400);
+                }
+
+                currentIndex++;
+                if (currentIndex < sequence.length) {
+                    nextSwitchTime = now + sequence[currentIndex].delay;
+                }
+            }
+
+            particles.forEach(p => {
+                p.x += (p.tx - p.x) * 0.09;
+                p.y += (p.ty - p.y) * 0.09;
+                p.alpha += (1 - p.alpha) * 0.07;
+
+                ctx.fillStyle = `rgba(${hexToRgb(currentColor)}, ${p.alpha.toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        animate();
+
+        function hexToRgb(hex) {
+            const bigint = parseInt(hex.replace('#',''), 16);
+            return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255].join(', ');
+        }
+
+        window.onresize = () => {
+            w = bg.width = canvas.width = window.innerWidth;
+            h = bg.height = canvas.height = window.innerHeight;
+            columns = Math.floor(w / fontSize);
+            drops = Array(columns).fill().map(() => Math.random() * h);
+        };
+
+        // ⭐ Tạo 200+ sao nhấp nháy tự nhiên
+        function createBackgroundStars(){
+            const old = document.querySelectorAll('.star');
+            old.forEach(n=>n.remove());
+            for(let i=0;i<220;i++){
+                const star=document.createElement("div");
+                star.className="star";
+                const size=Math.random()*2.5 + 0.5;
+                star.style.width=size+"px";
+                star.style.height=size+"px";
+                star.style.top=Math.random()*window.innerHeight+"px";
+                star.style.left=Math.random()*window.innerWidth+"px";
+                star.style.animationDuration=(Math.random()*3+2)+"s";
+                star.style.animationDelay=Math.random()*2+"s";
+                document.body.appendChild(star);
+            }
+        }
+
+        createBackgroundStars();
+        window.addEventListener('resize', createBackgroundStars);
+
+        // 🌠 Sao băng rơi chéo - Hiệu ứng thiên thạch cháy
+        function createShootingStar(){
+            const star=document.createElement("div");
+            star.className="shooting-star";
+            const startTop=Math.random()*250;
+            const startLeft=window.innerWidth + Math.random()*200;
+            star.style.top=startTop+"px";
+            star.style.left=startLeft+"px";
+            star.style.zIndex=Math.floor(Math.random()*10);
+            document.body.appendChild(star);
+            setTimeout(()=>star.remove(), 1600);
+        }
+
+        setInterval(()=>{
+            if(Math.random() > 0.45){
+                createShootingStar();
+            }
+        },900);
+    </script>
+</body>
+</html>
