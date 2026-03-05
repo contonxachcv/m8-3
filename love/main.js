@@ -1,13 +1,9 @@
 document.addEventListener("DOMContentLoaded", () => {
     const loveWords = document.querySelectorAll(".love_word");
-    const fallingContainer = document.querySelector('.falling-images');
-    const modal = document.getElementById("imageModal");
-    const modalImg = document.getElementById("modalImage");
-    const captionText = document.getElementById("caption");
-    const closeBtn = document.querySelector(".close");
 
     if (loveWords.length === 0) return;
 
+    // Lưu vị trí gốc của các chữ "I Love You"
     const originalPositions = Array.from(loveWords).map(word => {
         const rect = word.getBoundingClientRect();
         return {
@@ -16,6 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
     });
 
+    // Ẩn chữ trước khi bay vào
     loveWords.forEach(word => word.style.opacity = "0");
 
     function getRandomStartPosition() {
@@ -56,85 +53,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 }, 2600);
             }, delay);
         });
-
-        setTimeout(startPhotoRain, 2800);
     }
 
-    function startPhotoRain() {
-        if (!fallingContainer) return;
-
-        const images = [
-            "https://images.unsplash.com/photo-1519741497674-2814507c4c4e?w=300",
-            "https://images.unsplash.com/photo-1511285560929-80b456fe4726?w=300",
-            "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=300",
-            "https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=300",
-            "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=300"
-        ];
-
-        const minDuration = 8;
-        const maxDuration = 18;
-
-        function createFallingPhoto() {
-            const img = document.createElement("img");
-            img.className = "falling-item";
-            img.src = images[Math.floor(Math.random() * images.length)];
-            img.alt = "Khoảnh khắc yêu thương 💕";
-
-            const left = Math.random() * 100;
-            img.style.left = left + "vw";
-
-            const duration = minDuration + Math.random() * (maxDuration - minDuration);
-            img.style.animation = `fall ${duration}s linear forwards`;
-
-            const size = 80 + Math.random() * 140;
-            const rotate = -15 + Math.random() * 30;
-            img.style.width = size + "px";
-            img.style.transform = `rotate(${rotate}deg)`;
-
-            img.style.animationDelay = Math.random() * 5 + "s";
-
-            fallingContainer.appendChild(img);
-
-            img.addEventListener("animationend", () => {
-                img.remove();
-            });
-
-            img.addEventListener("click", () => {
-                if (modal && modalImg) {
-                    modal.style.display = "block";
-                    modalImg.src = img.src;
-                    captionText.innerHTML = img.alt;
-                }
-            });
-        }
-
-        setInterval(() => {
-            if (document.visibilityState === "visible") {
-                for (let i = 0; i < 2; i++) {
-                    createFallingPhoto();
-                }
-            }
-        }, 400);
-
-        if (!document.getElementById("falling-anim")) {
-            const style = document.createElement("style");
-            style.id = "falling-anim";
-            style.textContent = `
-                @keyframes fall {
-                    to {
-                        transform: translateY(120vh) rotate(360deg);
-                        opacity: 0;
-                    }
-                }
-            `;
-            document.head.appendChild(style);
-        }
-    }
-
-    initShootingStars();
-
-    playFlyIn();
-
+    // Nếu bạn vẫn muốn giữ sao băng thứ hai (từ class .stars)
+    // Nếu không cần thì xóa luôn hàm này và dòng gọi initShootingStars() bên dưới
     function initShootingStars() {
         const sky = document.querySelector('.stars');
         if (!sky) return;
@@ -162,12 +84,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    if (closeBtn) {
-        closeBtn.onclick = () => modal.style.display = "none";
-    }
-    if (modal) {
-        modal.onclick = (e) => {
-            if (e.target === modal) modal.style.display = "none";
-        };
-    }
+    // Chạy hiệu ứng bay vào chữ
+    playFlyIn();
+
+    // Nếu không cần sao băng nữa thì comment hoặc xóa dòng này
+    initShootingStars();
 });
